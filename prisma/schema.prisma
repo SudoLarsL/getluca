@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Office {
+  id         String   @id @default(cuid())
+  name       String
+  logoUrl    String?
+  brandColor String   @default("#6366f1")
+  createdAt  DateTime @default(now())
+  clients    Client[]
+  users      User[]
+}
+
+model User {
+  id       String @id @default(cuid())
+  clerkId  String @unique
+  email    String @unique
+  role     String @default("staff")
+  officeId String
+  office   Office @relation(fields: [officeId], references: [id])
+}
+
+model Client {
+  id        String    @id @default(cuid())
+  name      String
+  email     String
+  officeId  String
+  office    Office    @relation(fields: [officeId], references: [id])
+  invoices  Invoice[]
+  createdAt DateTime  @default(now())
+}
+
+model Invoice {
+  id          String    @id @default(cuid())
+  clientId    String
+  client      Client    @relation(fields: [clientId], references: [id])
+  fileUrl     String
+  vendor      String?
+  amount      Float?
+  category    String?
+  date        DateTime?
+  status      String    @default("pending")
+  rawResponse Json?
+  createdAt   DateTime  @default(now())
+}
